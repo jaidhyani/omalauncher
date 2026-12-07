@@ -184,6 +184,9 @@ class Runtime(
         CoroutineScope(SupervisorJob() + Dispatchers.Main + CoroutineExceptionHandler { _, e -> Log.e(TAG, "background job failed", e) })
 
     val terminalWindows = TerminalWindows(proot, scope)
+
+    /** Jai's fork: the prompt bar's signed Clai mode. */
+    val claiBar by lazy { dev.omalauncher.clai.ClaiBar(context, proot, scope) }
     private var started = false
     private var prepared = false
 
@@ -284,6 +287,7 @@ class Runtime(
             withContext(Dispatchers.IO) {
                 launcherFiles.sync()
                 agents.load()
+                claiBar.load()
             }
             if (bootstrap.wanted) scope.launch { linuxApps.refresh() } else linuxApps.listed = true
             widgets.start()
@@ -390,6 +394,7 @@ class Runtime(
                 withContext(Dispatchers.IO) {
                     updates.forget()
                     agents.load()
+                    claiBar.load()
                 }
                 gpu.turnOff()
                 linuxApps.clear()
@@ -445,6 +450,7 @@ class Runtime(
             sessionBus.start()
             synchronized(server) { server.input.setKeymap(proot.keymap.path) }
             agents.load()
+            claiBar.load()
         }
         widgets.linuxChanged(true)
         computerLink.linuxChanged(true)

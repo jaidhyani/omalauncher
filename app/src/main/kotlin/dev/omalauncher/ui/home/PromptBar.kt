@@ -132,6 +132,15 @@ internal fun PromptBar(
         val p = prompt.trim()
         if (p.isEmpty()) return
         if (!linux) return offerLinux()
+        if (runtime.claiBar.chosen && runtime.claiBar.available) {
+            // Jai's fork: what he types or says here goes to Clai, signed (clai/ClaiBar.kt).
+            if (!runtime.claiBar.send(context, p)) return
+            state.query = ""
+            focusManager.clearFocus()
+            keyboard?.hide()
+            state.closeNow()
+            return
+        }
         val target = runtime.agents.default
         if (target == null) {
             state.query = p
@@ -315,6 +324,7 @@ internal fun PromptBar(
                             val hint =
                                 when {
                                     listening -> stringResource(R.string.prompt_listening)
+                                    linux && runtime.claiBar.chosen && runtime.claiBar.available -> stringResource(R.string.clai_bar_hint)
                                     !linux || agent == null -> stringResource(R.string.prompt_hint_apps)
                                     else -> stringResource(R.string.prompt_hint_ask, agent.bin)
                                 }
@@ -473,13 +483,15 @@ private fun AgentName(
     onManage: () -> Unit,
 ) {
     val agent = runtime.agents.default
+    val clai = runtime.claiBar.chosen && runtime.claiBar.available
     Row(
         Modifier
-            .clickable { if (agent == null) onManage() else onToggle() }
+            .clickable { if (agent == null && !runtime.claiBar.available) onManage() else onToggle() }
             .padding(start = 10.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BasicText(agent?.bin ?: stringResource(R.string.prompt_agent), style = Mono.copy(color = if (agent == null) Palette.muted else Palette.accent))
+        val name = if (clai) stringResource(R.string.clai_bar_name) else agent?.bin ?: stringResource(R.string.prompt_agent)
+        BasicText(name, style = Mono.copy(color = if (agent == null && !clai) Palette.muted else Palette.accent))
         Symbol(if (open) Glyph.ChevronUp else Glyph.ChevronDown, Palette.muted, Modifier.padding(start = 4.dp))
     }
 }
@@ -491,17 +503,36 @@ private fun AgentsMenu(
     onManage: () -> Unit,
 ) {
     val store = runtime.agents
+    val clai = runtime.claiBar
     val gap = with(LocalDensity.current) { 8.dp.roundToPx() }
     ChoicePopup(
         store.installed,
-        store.installed.firstOrNull { it.bin == store.default?.bin },
+        store.installed.firstOrNull { it.bin == store.default?.bin }.takeUnless { clai.chosen && clai.available },
         remember(gap) { AboveAnchor(gap) },
         onDismiss = onDismiss,
-        onPick = store::choose,
+        onPick = {
+            clai.choose(false)
+            store.choose(it)
+        },
         label = { it.name },
         minWidth = 200.dp,
         sublabel = { it.bin },
     ) {
+        // Jai's fork: Clai as a choice of its own, signed (clai/ClaiBar.kt).
+        if (clai.available) {
+            Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Palette.border))
+            androidx.compose.foundation.layout.Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable {
+                        onDismiss()
+                        clai.choose(true)
+                    }.padding(horizontal = 10.dp, vertical = 10.dp),
+            ) {
+                BasicText(stringResource(R.string.clai_bar_menu), style = Mono.copy(color = if (clai.chosen) Palette.accent else Palette.foreground))
+                BasicText(stringResource(R.string.clai_bar_menu_sub), style = Mono.copy(color = Palette.muted))
+            }
+        }
         Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(Palette.border))
         Box(
             Modifier
