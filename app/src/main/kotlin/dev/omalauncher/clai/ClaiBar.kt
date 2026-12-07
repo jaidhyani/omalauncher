@@ -172,7 +172,7 @@ class ClaiBar(
                     override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                         val signed =
                             runCatching {
-                                val s = result.cryptoObject.signature
+                                val s = checkNotNull(result.cryptoObject.signature)
                                 s.update(payload)
                                 Base64.encodeToString(s.sign(), Base64.NO_WRAP)
                             }.onFailure { Log.w(TAG, "signing failed", it) }.getOrNull() ?: return toast(activity, activity.getString(R.string.clai_bar_failed))
