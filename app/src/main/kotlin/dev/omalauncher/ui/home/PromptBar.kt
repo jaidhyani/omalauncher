@@ -157,7 +157,10 @@ internal fun PromptBar(
     fun drawer() = if (panelShown) runtime.widgets.drawerPanel()?.let { runtime.widgets.panelInstance(it)?.second } else null
 
     fun submit() {
-        if (drawer()?.submit(text) == true) state.query = "" else send(text)
+        // Jai's fork: in Clai mode the drawer's own ask() of what he typed goes to Clai, signed (clai/ClaiBar.kt).
+        runtime.claiBar.submitting(context, text) {
+            if (drawer()?.submit(text) == true) state.query = "" else send(text)
+        }
     }
 
     fun drawerKey(key: String) = drawer()?.key(key) == true

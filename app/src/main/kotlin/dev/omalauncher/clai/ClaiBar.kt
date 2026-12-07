@@ -68,6 +68,36 @@ class ClaiBar(
         if (on) scope.launch(Dispatchers.IO) { runCatching { key() }.onFailure { Log.w(TAG, "making the key failed", it) } }
     }
 
+    /**
+     * The bar's Enter while the drawer is open goes through the drawer widget's onSubmit, which asks with what was
+     * typed when no app matches. [submitting] holds that text, and the activity, for the one synchronous call:
+     * WidgetServices.ask sends it here only if it's the same text, during that call. Any other ask() from OWL,
+     * which agents can write, never reaches the key.
+     */
+    fun <T> submitting(
+        activity: Context,
+        text: String,
+        block: () -> T,
+    ): T {
+        armed = activity to text.trim()
+        try {
+            return block()
+        } finally {
+            armed = null
+        }
+    }
+
+    private var armed: Pair<Context, String>? = null
+
+    /** For WidgetServices.ask: sends [prompt] if it is what Jai just submitted in the bar, in Clai mode. */
+    fun sendIfSubmitted(prompt: String): Boolean {
+        val (activity, text) = armed ?: return false
+        if (!chosen || !available || prompt.trim() != text) return false
+        armed = null
+        send(activity, text)
+        return true
+    }
+
     private val keyStore by lazy { KeyStore.getInstance(STORE).apply { load(null) } }
 
     private val registeredFile get() = File(proot.launcherConfig, "clai-bar-registered")

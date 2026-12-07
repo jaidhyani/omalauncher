@@ -959,6 +959,8 @@ class WidgetServices(
     ) {
         val p = prompt.trim()
         if (p.isEmpty()) return
+        // Jai's fork: the drawer asking with exactly what Jai just submitted in Clai mode goes to Clai, signed.
+        if (bin == null && runtime.claiBar.sendIfSubmitted(p)) return
         val agents = runtime.agents
         val agent = bin?.let { b -> agents.installed.firstOrNull { it.bin == b } } ?: agents.default
         if (agent == null) return launcherAction?.invoke("agents") ?: runtime.openSettings(SettingsPage.Agents)
