@@ -151,7 +151,8 @@ class ClaiBar(
         val out = proot.hostFile(PEM)
         out.parentFile?.mkdirs()
         out.writeText(pem)
-        return guest("$CLI register-key", "register-key")
+        // An older `clai` has no register-key: update it first (three small files from mini, over the tailnet).
+        return guest("$CLI --help 2>&1 | grep -q register-key || $CLI update; $CLI register-key", "register-key")
     }
 
     private fun forget() = runCatching { keyStore.deleteEntry(ALIAS) }
