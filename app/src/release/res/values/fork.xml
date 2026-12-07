@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Jai's fork: a name that tells it apart from the Play build in the app list and the home-app picker. -->
+<resources>
+    <string name="app_name" translatable="false">Omalauncher J</string>
+</resources>

@@ -212,3 +212,17 @@ dependencies {
     // android.jar only has stubs of org.json.
     testImplementation(libs.org.json)
 }
+
+// Jai's fork (github.com/jaidhyani/omalauncher). Its own package, so it installs beside the Play build with a
+// Linux of its own, and a fourth version number from fork.properties, which the foss updater compares against
+// this fork's releases (LauncherUpdates.RELEASES). .github/workflows/fork.yml builds it; mini signs it with the
+// fork's key and publishes the release (clai's bin/oma-fork). Kept down here so upstream merges rarely touch it.
+val forkBuild = rootProject.file("fork.properties").let { f -> Properties().apply { f.inputStream().use(::load) } }
+    .getProperty("build").trim().toInt()
+android {
+    defaultConfig {
+        applicationId = "dev.omalauncher.jai"
+        versionCode = versionCode!! * 100 + forkBuild
+        versionName = "$versionName.$forkBuild"
+    }
+}
