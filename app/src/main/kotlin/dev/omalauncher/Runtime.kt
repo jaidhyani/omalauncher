@@ -462,6 +462,14 @@ class Runtime(
             updates.check()
         }
         scope.launch { gpu.recheck() }
+        // Jai's fork: autostart.d, once per Linux start (clai/Autostart.kt).
+        scope.launch(Dispatchers.IO) { dev.omalauncher.clai.Autostart.run(proot) }
+    }
+
+    /** Jai's fork: the companion's wake (clai/Autostart.kt): start everything, or run autostart.d again if Linux is up. */
+    fun ensureAutostart() {
+        if (!started) return start()
+        if (linux) scope.launch(Dispatchers.IO) { dev.omalauncher.clai.Autostart.run(proot) }
     }
 
     fun setGpu(on: Boolean) {

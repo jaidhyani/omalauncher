@@ -117,6 +117,8 @@ class PhoneBridge(
                     "pick" -> pick(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: Proot.GUEST_DOWNLOADS)
                     "link" -> link().handle(args.drop(1), deviceSync())
                     "devices" -> link().devices(args.drop(1), deviceSync())
+                    // Jai's fork (clai/LauncherShot.kt).
+                    "screenshot" -> screenshot(args.getOrNull(1)?.takeIf { it.isNotEmpty() } ?: "${Proot.GUEST_HOME}/screenshot.png")
                     else -> Answer.Usage("unknown command '${args[0]}'")
                 }
             } catch (e: Exception) {
@@ -187,6 +189,13 @@ class PhoneBridge(
         } catch (e: ActivityNotFoundException) {
             Answer.Error("share: no app to share with")
         }
+    }
+
+    private suspend fun screenshot(path: String): Answer {
+        val out = withContext(Dispatchers.IO) { proot.guestFile(path) } ?: return Answer.Error("screenshot: $path is out of Linux")
+        return dev.omalauncher.clai.LauncherShot
+            .capture(out)
+            .fold({ Answer.Ok(Str(path)) }, { Answer.Error("screenshot: ${it.message}") })
     }
 
     private fun folders(): Answer = Answer.Ok(Lst(folders.folders().map { Obj(mapOf("name" to Str(it.name))) }))
@@ -309,7 +318,7 @@ class PhoneBridge(
         const val COMMAND = "omalauncher"
         const val OLD_COMMAND = "phone"
         const val SCRIPT = "$COMMAND.sh"
-        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "version")
+        val COMMANDS = listOf("location", "calendar", "airpods", "battery", "notify", "share", "folders", "ls", "get", "put", "pick", "devices", "screenshot", "version")
         const val NO_NOTIFICATIONS = "the launcher may not post notifications; turn them on in its settings (permissions), or the \"agents and scripts\" ones in Android's"
         const val NOT_ALLOWED = "the launcher isn't allowed the %s; a widget that shows it asks, or Android's settings for the app"
         const val LOCATION_MS = 10_000L

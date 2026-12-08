@@ -45,6 +45,10 @@ usage: omalauncher location       {lat, lon, accuracy (metres), time}, approxima
                                   files from anywhere on the phone (Download
                                   too); copies them into dir (~/Downloads) and
                                   prints their paths
+       omalauncher screenshot [file]
+                                  a PNG of the launcher's home screen, only
+                                  while it's in front (else exit 1), to file
+                                  (~/screenshot.png); prints its path
        omalauncher devices        the connected devices (other phones, Omarchy
                                   computers), both ways: [{id, name, follows,
                                   theme, background, widgets}]; follows is "this
@@ -151,6 +155,10 @@ case $1 in
     [ $# -eq 1 ] || set -- pick "$(absolute "$2")"
     ;;
   devices) [ $# -le 5 ] || usage ;;
+  screenshot)
+    [ $# -le 2 ] || usage
+    [ $# -eq 1 ] || set -- screenshot "$(absolute "$2")"
+    ;;
   # A linked computer's request, from omalauncher-link (ComputerLink.kt); not for agents, so not in the usage.
   link) [ $# -ge 3 ] || usage ;;
   *) usage ;;

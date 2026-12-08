@@ -2,4 +2,14 @@
 <!-- Jai's fork: the Clai bar signs with a key that needs a biometric (clai/ClaiBar.kt). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+    <application>
+        <!-- Clai's companion wakes the phone listener (clai/Autostart.kt); payload-free. -->
+        <receiver
+            android:name="dev.omalauncher.clai.AutostartReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="dev.omalauncher.jai.ENSURE_AUTOSTART" />
+            </intent-filter>
+        </receiver>
+    </application>
 </manifest>

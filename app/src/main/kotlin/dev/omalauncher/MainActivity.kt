@@ -117,6 +117,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        dev.omalauncher.clai.LauncherShot.resumed(this)
         away = false
         runtime.wm.focus(null)
         runtime.keyboard.imagePicker = imagePicker
@@ -182,6 +183,7 @@ class MainActivity : ComponentActivity() {
     /** Android sends the lift of keys held as home goes, like Super, elsewhere. */
     override fun onPause() {
         super.onPause()
+        dev.omalauncher.clai.LauncherShot.resumed(null)
         runtime.keyboard.releaseHeld()
         if (runtime.keyboard.imagePicker === imagePicker) runtime.keyboard.imagePicker = null
         asks.paused(runtime)
