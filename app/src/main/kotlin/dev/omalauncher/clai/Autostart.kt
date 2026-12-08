@@ -35,7 +35,7 @@ object Autostart {
             runCatching {
                 proot
                     .process(script, keepChildren = true)
-                    .redirectOutput(ProcessBuilder.Redirect.DISCARD)
+                    .redirectOutput(java.io.File("/dev/null"))
                     .start()
             }.onSuccess { Log.i(TAG, "started ${f.name}") }.onFailure { Log.w(TAG, "cannot start ${f.name}", it) }
         }
